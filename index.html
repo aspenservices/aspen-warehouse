@@ -4614,6 +4614,16 @@ body.dark-mode .mar-card-track {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script id="aspenLz">
+/* ═══ DELETE-BLOCK: AspenLz (v5.74) ═══════════════════════════════════════════
+   lz-string 1.5.0 — MIT License — Copyright (c) 2013 pieroxy — https://github.com/pieroxy/lz-string
+   Inlined (this app is one file and must boot with no network). _whPackLs / _whParseLs
+   use it to keep the cold collections compressed inside the shared localStorage.
+   Delete this block and the app writes plain JSON again, exactly as v5.73 did. A copy
+   that is already compressed can then no longer be read: the app boots from the cloud,
+   as a new device would. */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
+</script>
 
 <script>
 // ═══════════════════════════════════════════════════════
@@ -4756,7 +4766,7 @@ let _fbInitAttempts = 0;
 //   /app_version/current  (in Firebase console, manually, OR call
 //   pushVersionToFirebase() from the Admin console at deploy time)
 // ══════════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.73';
+const APP_VERSION = 'v5.74';
 // v5.23 (#1): paste your reCAPTCHA v3 site key here AFTER enabling App Check in
 // the Firebase console (Build → App Check → Register app → reCAPTCHA v3). Until
 // then it stays '', everything works exactly as before.
@@ -20130,7 +20140,7 @@ function renderConfig(){
     try{
       const raw = localStorage.getItem(LS_KEY);
       if(raw){
-        const s = JSON.parse(raw);
+        const s = _whLsMeta(raw);   // v5.74
         if(s._saved) lastSaved = new Date(s._saved).toLocaleString();
       }
     }catch(e){}
@@ -28118,13 +28128,142 @@ window.WH_OFFLOAD_KEYS = WH_OFFLOAD_KEYS;
 // transaction actually committed. So a missing, blocked, private-mode or broken
 // IndexedDB (and this file with the AspenIdbState block deleted) behaves exactly as
 // this app did before: every collection stays in localStorage.
+// ── COMPRESSED AT REST (v5.74) ────────────────────────────────────────────────
+// localStorage is ONE ~10 MB drawer shared by every Aspen app on
+// aspenservices.github.io. Measured on 9 Dec 2026 this key was 2,237 KB of it:
+// dispatched 731 · factory 648 (61 in August) · units 242 · incoming 171 · cfg 165 ·
+// marriages 146 · dispatchRequests 68. dispatched and factory cannot move to IndexedDB
+// the way movements / events / coverInventory did — runIntegrityChecks() reads them at
+// boot — so they stay here, compressed. Nothing about boot, the checks or the merges
+// changes: loadState() still returns the COMPLETE state synchronously.
+//
+// Format: WH_Z_TAG + {"p":{…plain keys…},"z":{collection: packed}} where packed is
+//   · a lz-string UTF-16 string (objects, short arrays), or
+//   · {o:"…", b:[…]} for long arrays: the rows are dealt into WH_Z_B buckets by row id,
+//     each bucket compressed on its own; "o" is, row by row, the bucket it went to, so the
+//     original order is rebuilt exactly. One changed or added row recompresses ONE bucket
+//     instead of the whole collection (a dispatch used to cost the whole of `dispatched`).
+//  · A payload WITHOUT the tag is plain JSON (v5.73 and older, or this build with the
+//    AspenLz block deleted) and is read exactly as before.
+//  · Hot collections (touched on every move) are never compressed, and a piece is
+//    recompressed only when its JSON actually changed — a normal save compresses nothing.
+//  · v5.73 cannot read a tagged payload: its loadState() fails cleanly and it boots from
+//    the cloud like a new device. Do not roll back to v5.73 with unsynced local edits.
+const WH_Z_TAG  = '\u0002WHZ1';
+const WH_Z_MIN  = 20000;                          // characters; smaller collections stay plain
+const WH_Z_HOT  = ['units', 'queue', 'activity']; // change on every move — never compressed
+const WH_Z_B    = 8;                              // buckets per long array
+const WH_Z_ROWS = 64;                             // arrays shorter than this are packed whole
+const _whZCache = {};                             // piece → {j: its JSON, z: compressed}
+window._whZStats = {packs:0, compressed:0, ms:0, lastMs:0, plainChars:0, packedChars:0};
+// The bucket of a row must come out the same before and after a JSON round trip (the
+// reader re-checks it), so it only looks at what JSON keeps: a finite numeric id, else
+// the JSON text of the id, else of the serial number.
+function _whZBucket(row){
+  const isObj = row && typeof row === 'object';
+  let id = isObj ? row.id : undefined;
+  if(typeof id === 'number' && isFinite(id)) return Math.abs(Math.floor(id)) % WH_Z_B;
+  if(id === undefined || id === null || typeof id === 'number') id = isObj ? row.sn : undefined;
+  const t = (id === undefined) ? '' : String(JSON.stringify(id));
+  let h = 0;
+  for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+  return Math.abs(h % WH_Z_B);
+}
+function _whZPiece(LZ, key, j, st){
+  let c = _whZCache[key];
+  if(!c || c.j !== j){ c = _whZCache[key] = {j: j, z: LZ.compressToUTF16(j)}; st.n++; }
+  return c.z;
+}
+function _whPackLs(obj){
+  const LZ = window.LZString;
+  if(!LZ || typeof LZ.compressToUTF16 !== 'function') return JSON.stringify(obj, _blobReplacer);
+  try{
+    const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    const plain = {}, packed = {}, st = {n: 0};
+    let nPacked = 0, chars = 0;
+    for(const k in obj){
+      const v = obj[k];
+      if(v && typeof v === 'object' && WH_Z_HOT.indexOf(k) < 0){
+        if(Array.isArray(v) && v.length >= WH_Z_ROWS){
+          const parts = [];
+          for(let i = 0; i < WH_Z_B; i++) parts.push([]);
+          let order = '';
+          for(let i = 0; i < v.length; i++){ const b = _whZBucket(v[i]); parts[b].push(v[i]); order += b; }
+          const js = parts.map(a => JSON.stringify(a, _blobReplacer));
+          const len = js.reduce((n, j) => n + j.length, 0);
+          if(len >= WH_Z_MIN){
+            packed[k] = {o: order, b: js.map((j, i) => _whZPiece(LZ, k + '#' + i, j, st))};
+            nPacked++; chars += len;
+            continue;
+          }
+        } else {
+          const j = JSON.stringify(v, _blobReplacer);
+          if(typeof j === 'string' && j.length >= WH_Z_MIN){
+            packed[k] = _whZPiece(LZ, k, j, st);
+            nPacked++; chars += j.length;
+            continue;
+          }
+        }
+      }
+      plain[k] = v;
+    }
+    if(!nPacked) return JSON.stringify(obj, _blobReplacer);
+    const pj = JSON.stringify(plain, _blobReplacer);
+    const out = WH_Z_TAG + '{"p":' + pj + ',"z":' + JSON.stringify(packed) + '}';
+    const s = window._whZStats, ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+    s.packs++; s.compressed += st.n; s.ms += ms; s.lastMs = ms;
+    s.plainChars = chars + pj.length; s.packedChars = out.length;
+    return out;
+  }catch(e){
+    console.warn('[storage] compression skipped, writing plain JSON:', e && e.message);
+    return JSON.stringify(obj, _blobReplacer);
+  }
+}
+// Reads either format. prime=true (boot) keeps each piece's JSON + compressed form so
+// the first save after loading does not recompress what did not change. A compressed
+// copy that cannot be read in full THROWS — it is never read by halves.
+function _whParseLs(raw, prime){
+  if(typeof raw !== 'string' || raw.lastIndexOf(WH_Z_TAG, 0) !== 0) return JSON.parse(raw);
+  const LZ = window.LZString;
+  if(!LZ || typeof LZ.decompressFromUTF16 !== 'function') throw new Error('local copy is compressed but the AspenLz block is missing');
+  const w = JSON.parse(raw.slice(WH_Z_TAG.length)), out = w.p || {};
+  const open = (key, z) => {
+    const j = (typeof z === 'string') ? LZ.decompressFromUTF16(z) : null;
+    if(typeof j !== 'string' || !j.length) throw new Error('local copy is compressed and "' + key + '" cannot be read');
+    if(prime) _whZCache[key] = {j: j, z: z};
+    return JSON.parse(j);
+  };
+  for(const k in (w.z || {})){
+    const pz = w.z[k];
+    if(typeof pz === 'string'){ out[k] = open(k, pz); continue; }
+    if(!pz || typeof pz.o !== 'string' || !Array.isArray(pz.b)) throw new Error('local copy is compressed and "' + k + '" has an unknown shape');
+    const parts = pz.b.map((z, i) => open(k + '#' + i, z)), at = parts.map(() => 0), rows = [];
+    for(let i = 0; i < pz.o.length; i++){
+      const b = pz.o.charCodeAt(i) - 48;
+      if(!parts[b] || at[b] >= parts[b].length) throw new Error('local copy is compressed and "' + k + '" does not add up');
+      const row = parts[b][at[b]++];
+      if(_whZBucket(row) !== b) throw new Error('local copy is compressed and "' + k + '" has a row in the wrong bucket');
+      rows.push(row);
+    }
+    if(parts.some((a, i) => at[i] !== a.length)) throw new Error('local copy is compressed and "' + k + '" does not add up');
+    out[k] = rows;
+  }
+  return out;
+}
+// The plain part only (_saved, nid, flags) — no decompression.
+function _whLsMeta(raw){
+  if(typeof raw !== 'string' || raw.lastIndexOf(WH_Z_TAG, 0) !== 0) return JSON.parse(raw);
+  return (JSON.parse(raw.slice(WH_Z_TAG.length)) || {}).p || {};
+}
+window._whPackLs = _whPackLs; window._whParseLs = _whParseLs; window._whLsMeta = _whLsMeta;
+
 function _whSerializeForLs(state){
   // While rehydration is pending the three collections are EMPTY in memory but very
   // much alive in IndexedDB. Writing them out as zero-length arrays would destroy the
   // record of what is offloaded, so the payload stays slim and keeps the manifest this
   // boot read — even though no write has proven IndexedDB healthy yet this session.
   const pending = !!window._whHydratePending;
-  if(!window._whIdbHealthy && !pending) return JSON.stringify(state, _blobReplacer);
+  if(!window._whIdbHealthy && !pending) return _whPackLs(state);
   const slim = {};
   for(const k in state){ if(WH_OFFLOAD_KEYS.indexOf(k) < 0) slim[k] = state[k]; }
   slim._lsSlim = 1;
@@ -28135,7 +28274,7 @@ function _whSerializeForLs(state){
     ev:  Array.isArray(state.events)         ? state.events.length         : 0,
     cov: Array.isArray(state.coverInventory) ? state.coverInventory.length : 0
   };
-  return JSON.stringify(slim, _blobReplacer);
+  return _whPackLs(slim);
 }
 window._whSerializeForLs = _whSerializeForLs;
 
@@ -28667,7 +28806,7 @@ function loadState(){
   try{
     const raw = localStorage.getItem(LS_KEY);
     if(!raw) return false;
-    const s = JSON.parse(raw);
+    const s = _whParseLs(raw, true);   // v5.74 — plain JSON or compressed
     // ── OFFLOAD FLAGS (v5.72) — set SYNCHRONOUSLY, before anything else ──────
     // _lsSlim marks a payload written by the offload build: movements, events and
     // coverInventory are NOT in it, they live in IndexedDB. _whHydratePending stays
@@ -30229,7 +30368,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('storage', e => {
   if(e.key !== LS_KEY || !e.newValue) return;
   try {
-    const restored = JSON.parse(e.newValue);
+    const restored = _whParseLs(e.newValue);   // v5.74 — the other tab may have written it compressed
     // Apply directly (do NOT route through saveState — would cause echo loop
     // identical to the fbApplyRemoteState issue). _saved timestamp from the
     // writing tab becomes our newness baseline.
@@ -31111,7 +31250,7 @@ document.addEventListener('keydown', e=>{
         try {
           if(!state){
             const bak = localStorage.getItem(HOURLY_BACKUP_KEY);
-            if(bak) state = JSON.parse(bak);
+            if(bak) state = (window._whParseLs || JSON.parse)(bak);   // v5.74
           }
           if(!state){ alert('No hourly backup yet'); return; }
           if(!confirm(`Restore hourly backup?\n\nFactory: ${(state.factory||[]).length}\nUnits: ${(state.units||[]).length}\nSaved: ${state._saved ? new Date(state._saved).toLocaleString('en-US') : '?'}`)) return;
@@ -33738,7 +33877,7 @@ document.addEventListener('keydown', e=>{
     try {
       var raw = localStorage.getItem('aspen_warehouse_state_hourly_backup_v1');
       if (!raw) return;
-      var st = JSON.parse(raw);
+      var st = (window._whParseLs || JSON.parse)(raw);   // v5.74
       (st && Array.isArray(st.units) ? st.units : []).forEach(function(u){
         if (!u || u.sn == null) return;
         var k = String(u.sn).trim();
