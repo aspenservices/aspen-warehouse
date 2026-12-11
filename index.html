@@ -4766,7 +4766,7 @@ let _fbInitAttempts = 0;
 //   /app_version/current  (in Firebase console, manually, OR call
 //   pushVersionToFirebase() from the Admin console at deploy time)
 // ══════════════════════════════════════════════════════════════════
-const APP_VERSION = 'v5.74';
+const APP_VERSION = 'v5.75';
 // v5.23 (#1): paste your reCAPTCHA v3 site key here AFTER enabling App Check in
 // the Firebase console (Build → App Check → Register app → reCAPTCHA v3). Until
 // then it stays '', everything works exactly as before.
@@ -4853,7 +4853,8 @@ window.pushVersionToFirebase = pushVersionToFirebase;
 //   • If the deployed version ≠ the running one → you're on old code
 //     → auto-reloads with cache-bust (?v=timestamp) to fetch the fresh index.
 //   • Fallback: if APP_VERSION matches but the file changed mid-session
-//     (redeploy without bumping the number), the ETag/Last-Modified catches it too.
+//     (redeploy without bumping the number), the file SIZE catches it (v5.75: not the
+//     raw ETag, whose date part changes on its own between GitHub's copies).
 //
 // RESULT: you upload the new index to GitHub → on the next open/focus of
 // each device, they move to the latest version on their own. No "Finish update".
@@ -4894,13 +4895,30 @@ function _enterReadOnlyMode(deployedVer){
 }
 window._enterReadOnlyMode = _enterReadOnlyMode;
 
+// ── DEPLOY FINGERPRINT = THE FILE'S SIZE (v5.75) ────────────────────────────────
+// The "same version but the file changed" fallback used to compare the raw ETag (or
+// Last-Modified). GitHub Pages builds its ETag as "<mtime hex>-<size hex>" and serves
+// one file from several copies whose mtimes differ by a second, so the SAME index
+// came back as W/"6b1adfb0-1eb212" from one copy and W/"6b1adfb1-1eb212" from the
+// next (measured 11 Dec 2026, 7 minutes apart). Every flip looked like a redeploy and
+// the page reloaded itself in the middle of work.
+// Only the size part identifies the content, so only the size is compared. An ETag in
+// any other shape gives no fingerprint at all: the APP_VERSION check still catches a
+// real release, which is the documented way to ship one.
+function _deployFingerprintOf(etag){
+  if(!etag) return null;
+  const m = /^(?:W\/)?"?[0-9a-f]+-([0-9a-f]+)"?$/i.exec(String(etag).trim());
+  return m ? ('size:' + m[1].toLowerCase()) : null;
+}
+window._deployFingerprintOf = _deployFingerprintOf;
+
 async function _fetchDeployInfo(){
   const url = location.pathname + '?_fp=' + Date.now();  // cache-bust for the request
   const ctrl = new AbortController();
   let etag = null, ver = null;
   try {
     const r = await fetch(url, { method:'GET', cache:'no-store', signal: ctrl.signal });
-    etag = r.headers.get('etag') || r.headers.get('last-modified') || null;
+    etag = r.headers.get('etag') || null;   // v5.75 — Last-Modified is a date, not a fingerprint (see _deployFingerprintOf)
     if(r.body && r.body.getReader){
       const reader = r.body.getReader();
       const dec = new TextDecoder();
@@ -4919,7 +4937,7 @@ async function _fetchDeployInfo(){
       if(m) ver = m[1];
     }
   } catch(e){ /* expected abort, or network down → retry later */ }
-  return { ver, etag };
+  return { ver, etag, fp: _deployFingerprintOf(etag) };
 }
 
 // Before ANY auto-reload, persist + push the user's latest edits to the cloud.
@@ -4985,7 +5003,7 @@ async function _checkForNewDeploy(reason){
   _autoUpdateBusy = true;
   try {
     const info = await _fetchDeployInfo();
-    if(!info || (!info.ver && !info.etag)) return;
+    if(!info || (!info.ver && !info.fp)) return;
     // 1) Does the deployed index have a DIFFERENT version than the running one? → old cached code
     if(info.ver && info.ver !== APP_VERSION){
       console.log('[auto-update] desplegado ' + info.ver + ' ≠ corriendo ' + APP_VERSION + ' (' + reason + ')');
@@ -4998,10 +5016,11 @@ async function _checkForNewDeploy(reason){
       return;
     }
     // 2) Same version but the file changed mid-session (redeploy without bump) → ETag
-    if(info.etag){
-      if(_deployFingerprint === null){ _deployFingerprint = info.etag; }
-      else if(info.etag !== _deployFingerprint){
-        _doAutoReload('etag');
+    if(info.fp){
+      if(_deployFingerprint === null){ _deployFingerprint = info.fp; }
+      else if(info.fp !== _deployFingerprint){
+        console.log('[auto-update] deployed file changed (' + _deployFingerprint + ' \u2192 ' + info.fp + ')');
+        _doAutoReload('file-changed');
       }
     }
   } finally { _autoUpdateBusy = false; }
@@ -6328,7 +6347,11 @@ function mergeCfgPreservingPins(localCfg, remoteCfg){
       // else local, else default. Tied timestamps means same write; either works.
       const pick = (remotePins[role] != null) ? remotePins[role] : (localPins[role] != null ? localPins[role] : (typeof DEFAULT_ROLE_PINS !== 'undefined' ? DEFAULT_ROLE_PINS[role] : '0000'));
       if(pick != null) mergedPins[role] = pick;
-      // No timestamp persisted for defaults
+      // No timestamp persisted for defaults. v5.75 — but an EQUAL, real timestamp is the
+      // same write seen from both sides and must be kept: dropping it here erased every
+      // PIN stamp on each sync (the cloud held rolePasswordsUpdatedAt = {}), so "newest
+      // PIN wins" had quietly become "whoever pushes last wins" and cfg changed on its own.
+      if(lT > 0) mergedTs[role] = lT;
     }
   }
 
@@ -28860,6 +28883,37 @@ function loadState(){
   }
 }
 
+// ── A DEVICE WITH NO COPY OF ITS OWN STARTS EMPTY (v5.75) ─────────────────────
+// This file still carries the original January-2025 Excel list (`let units = [...]`,
+// factory, marriages, dispatchRequests). A browser that had never opened the app —
+// a new phone, an incognito window, a profile whose site data was cleared, or a local
+// copy that could not be read — booted with THAT list as if it were its own data.
+// The boot migrations and Check 4 then stamped those rows "edited now" (311 stamps,
+// measured), and in the first merge they beat the real cloud rows and their deletion
+// records: on 11 Dec 2026 tub 29913 came back onto the floor at 12D, its factory row
+// was deleted, 30901 lost its tracking, and stack levels were swapped. The identical
+// footprint exists from 10 Nov 2026 16:04Z.
+// The cloud is the source of truth. Whatever loadState() did not replace is the seed,
+// and the seed is nobody's data: it is dropped before anything can stamp it. A saved
+// copy with a genuinely empty floor is respected (loadState assigned its own array).
+// Offline-only mode (no Firebase config) keeps the list, exactly as before.
+function _whDropSeed(seed){
+  if(!FIREBASE_ENABLED || !seed) return 0;
+  let n = 0;
+  if(units === seed.units){ units = []; n++; }
+  if(factory === seed.factory){ factory = []; n++; }
+  if(marriages === seed.marriages){ marriages = []; n++; }
+  if(dispatchRequests === seed.dispatchRequests){ dispatchRequests = []; n++; }
+  if(n === 4){
+    window._whNewDevice = true;
+    console.log('%c[boot] new device — no local copy: starting empty, the cloud is the source of truth', 'color:#1e40af;font-weight:bold');
+  } else if(n){
+    console.log('[boot] ' + n + ' collection(s) missing from the local copy — left empty (the built-in 2025 list is never used with the cloud)');
+  }
+  return n;
+}
+window._whDropSeed = _whDropSeed;
+
 // ── REHYDRATION FROM INDEXEDDB (v5.72) ────────────────────────────────────────
 // These three helpers live HERE, in the main scope, because movements / events /
 // coverInventory are lexical `let` bindings — a script block at the end of the file
@@ -29157,7 +29211,9 @@ async function wipeInventoryData(){
 }
 
 // ── BOOT ──
+const _whSeedRefs = { units: units, factory: factory, marriages: marriages, dispatchRequests: dispatchRequests };   // v5.75 — the built-in 2025 list, as declared
 loadState();
+_whDropSeed(_whSeedRefs);        // v5.75 — a device with no copy of its own starts EMPTY (see _whDropSeed)
 migratePositionsToBlueprint();   // ONE-TIME: remap legacy "colNum + rowLetter" → blueprint "rowNum + colLetter"
 migrateUnitsToStacks();   // assign stack/level to legacy units
 // Ensure all roles have a PIN entry — must run after loadState so cfg exists
@@ -30412,32 +30468,52 @@ window.addEventListener('storage', e => {
 // Periodically snapshot the full state to Firebase Storage under /backups/{yyyy-mm-dd}.json.
 // Runs once at startup (after a delay) and then every 12 hours while the tab is open.
 // Keeps the last 30 days; older snapshots are removed.
+// v5.75 — three corrections, each one measured:
+//  · ONE upload per device per day. It ran 30 s after EVERY load, so each reload sent
+//    the whole state again (and the page was reloading itself — see _deployFingerprintOf).
+//  · The file is the COMPLETE state. The hand-written list had lost `movements` (the
+//    stock ledger) and `matTransfers`; _whSnapshotState() is the one builder kept current.
+//  · Rotation stops at the first refused delete and waits a week. The Storage rules
+//    deny deleting a backup, so every boot spent one failed request per old file
+//    (45 red lines in the console on 11 Dec 2026) and removed nothing.
+const WH_BK_DAY_KEY = 'aspen_warehouse_bk_day', WH_BK_NODEL_KEY = 'aspen_warehouse_bk_nodel', WH_BK_KEEP = 30;
 async function autoBackupToFirebase(){
   try {
     if(typeof firebase === 'undefined' || !firebase?.storage) return;
-    const fbStorage = firebase.storage();
     const today = toISO();
+    try { if(localStorage.getItem(WH_BK_DAY_KEY) === today) return; } catch(e){}
+    // never a half-loaded state: movements / events / coverInventory come back from IndexedDB
+    if(typeof window._whStateReady === 'function' && !(await window._whStateReady())){
+      console.warn('[auto-backup] skipped — the state is still loading');
+      return;
+    }
+    const fbStorage = firebase.storage();
     const path = `backups/aspen-warehouse-${today}.json`;
-    const state = {
-      units, factory, incoming, marriages, coverInventory, dispatchRequests,
-      materials, dispatched, queue, events, activity,
-      colorLibrary, coverModelMapping, cfg, nid, _backedUpAt: new Date().toISOString()
-    };
-    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
-    const ref = fbStorage.ref(path);
-    await ref.put(blob);
+    const state = Object.assign({}, _whSnapshotState(), { _backedUpAt: new Date().toISOString(), _version: APP_VERSION });
+    const blob = new Blob([JSON.stringify(state)], {type:'application/json'});
+    await fbStorage.ref(path).put(blob);
+    try { localStorage.setItem(WH_BK_DAY_KEY, today); } catch(e){}
     console.log('[auto-backup] saved snapshot to ' + path);
-    // Trim old backups (>30 days). List, sort, delete oldest.
+    // Trim old backups (keep the newest WH_BK_KEEP). Best effort.
     try {
-      const listRef = fbStorage.ref('backups');
-      const result = await listRef.listAll();
+      let pausedUntil = 0;
+      try { pausedUntil = Number(localStorage.getItem(WH_BK_NODEL_KEY)) || 0; } catch(e){}
+      if(Date.now() < pausedUntil) return;
+      const result = await fbStorage.ref('backups').listAll();
       const items = (result.items||[]).filter(r => r.name.startsWith('aspen-warehouse-'));
-      if(items.length > 30){
+      if(items.length > WH_BK_KEEP){
         items.sort((a,b) => a.name.localeCompare(b.name));
-        const toDelete = items.slice(0, items.length - 30);
+        const toDelete = items.slice(0, items.length - WH_BK_KEEP);
+        let removed = 0;
         for(const r of toDelete){
-          try { await r.delete(); } catch(e){ /* silent */ }
+          try { await r.delete(); removed++; }
+          catch(e){
+            try { localStorage.setItem(WH_BK_NODEL_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch(_e){}
+            console.warn('[auto-backup] the server refused to delete an old backup (' + (toDelete.length - removed) + ' old file(s) remain) — not retrying for 7 days. Storage rules must allow delete on backups/.');
+            break;
+          }
         }
+        if(removed) console.log('[auto-backup] removed ' + removed + ' old backup(s)');
       }
     } catch(e){ /* cleanup is best-effort */ }
   } catch(e){
@@ -30462,8 +30538,14 @@ setTimeout(()=>{ try{
     for(const r in cfg.rolePasswords){
       const v = cfg.rolePasswords[r];
       if(v != null && !_pinLooksHashed(String(v))){
+        // v5.75 — a FACTORY-DEFAULT PIN is not a PIN somebody chose (see mergeCfgPreservingPins:
+        // "backfilled defaults are NEVER persisted as user-set"). Hashing it is fine; stamping it
+        // "set now" is not: on a new device whose first sync arrives after this timer (slow or
+        // no signal at first open), the stamped defaults beat every real PIN in the cloud and
+        // were pushed back to all devices. A custom plaintext PIN keeps its stamp, as before.
+        const _isDefault = (typeof DEFAULT_ROLE_PINS !== 'undefined') && DEFAULT_ROLE_PINS[r] != null && String(DEFAULT_ROLE_PINS[r]) === String(v);
         cfg.rolePasswords[r] = _hashPin(r, String(v));
-        cfg.rolePasswordsUpdatedAt[r] = Date.now();
+        if(!_isDefault) cfg.rolePasswordsUpdatedAt[r] = Date.now();
         migrated++;
       }
     }
